@@ -1,0 +1,13 @@
+{
+  "name": "gym-cashier-workspace",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "bun run --cwd apps/cashier-pwa dev",
+    "build": "bun run --cwd apps/cashier-pwa build",
+    "typecheck": "bun run --cwd apps/cashier-pwa typecheck",
+    "preview": "bun run --cwd apps/cashier-pwa preview"
+  }
+}
