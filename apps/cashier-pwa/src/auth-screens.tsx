@@ -115,7 +115,7 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: "login" |
 
           <div className="space-y-1">
             <h2 className="text-2xl font-bold text-slate-900">
-              {mode === "redeem" ? "Accept cashier invitation" : "Cashier sign in"}
+              {mode === "redeem" ? "Accept cashier invitation" : "#Cashier sign in"}
             </h2>
             <p className="text-sm text-slate-600">
               {mode === "redeem"
