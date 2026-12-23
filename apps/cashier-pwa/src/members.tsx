@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Check,
-  Copy,
   CreditCard,
-  Share2,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -42,7 +39,6 @@ export function MembersScreen({
   const [pendingInvite, setPendingInvite] = useState<InviteResponse | null>(
     null,
   );
-  const [copied, setCopied] = useState(false);
 
   const loadMembers = useCallback(
     async (after: string | null = null, append = false, signal?: AbortSignal) => {
@@ -87,7 +83,6 @@ export function MembersScreen({
     setPendingInvite(null);
     setInviteEmail("");
     setInviteError("");
-    setCopied(false);
   }
 
   async function submitInvite(e: React.FormEvent) {
@@ -105,21 +100,6 @@ export function MembersScreen({
     } finally {
       setInviteBusy(false);
     }
-  }
-
-  async function copyToken() {
-    if (!pendingInvite) return;
-    await navigator.clipboard.writeText(pendingInvite.invitationToken);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
-
-  async function shareToken() {
-    if (!pendingInvite || !navigator.share) return;
-    await navigator.share({
-      title: `${gym.name} member invitation`,
-      text: `Your ${gym.name} member invitation token: ${pendingInvite.invitationToken}`,
-    });
   }
 
   const filtered = members.filter((m) =>
@@ -250,7 +230,7 @@ export function MembersScreen({
 
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800">
                 <p className="font-semibold">
-                  Deliver this single-use token privately to{" "}
+                  Deliver this single-use QR invitation privately to{" "}
                   <span className="underline">{inviteEmail}</span>.
                 </p>
                 <p className="mt-1 text-xs text-slate-600">
@@ -260,54 +240,28 @@ export function MembersScreen({
               </div>
 
               <div className="rounded-xl border border-slate-200 bg-white p-3 font-mono text-xs break-all text-slate-900">
-                {pendingInvite.invitationToken}
+                <img src={pendingInvite.invitationQrCode} alt="Member invitation QR code" width={320} height={320}/>
+                <p>Scan in the member app or with your phone camera to accept your invitation.</p>
               </div>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => void copyToken()}
-                  className="gym-primary-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="h-4 w-4" />
-                      Copied token
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-4 w-4" />
-                      Copy token
-                    </>
-                  )}
-                </button>
-                {"share" in navigator && (
-                  <button
-                    type="button"
-                    onClick={() => void shareToken()}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50"
-                  >
-                    <Share2 className="h-4 w-4" />
-                    Share
-                  </button>
-                )}
-              </div>
+              <a href={pendingInvite.invitationQrCode} download="member-invitation.png" className="gym-primary-btn inline-flex min-h-12 items-center justify-center rounded-xl px-4">Save invitation QR</a>
+
             </div>
           ) : (
             <form onSubmit={submitInvite} className="space-y-4">
               <p className="text-sm text-slate-600">
-                Create a 72-hour invitation token for a new member. The member
+                Create a 72-hour QR invitation for a new member. The member
                 must redeem the invitation before their first payment can be
                 recorded.
               </p>
               <ErrorBox error={inviteError} />
-              <Field label="Member email">
+              <Field label="Member phone number (with country code)">
                 <input
-                  type="email"
+                  type="tel"
                   required
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
-                  placeholder="member@example.com"
+                  placeholder="+254712345678"
                   className={inputClassName}
                 />
               </Field>

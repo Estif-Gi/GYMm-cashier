@@ -137,7 +137,7 @@ export interface SectionRow {
 export interface InviteResponse {
   status: string;
   invitationId: string;
-  invitationToken: string;
+  invitationQrCode: string;
   expiresAt: string;
 }
 

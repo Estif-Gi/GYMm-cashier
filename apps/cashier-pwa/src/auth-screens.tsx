@@ -1,29 +1,31 @@
+import {useNavigate} from "react-router-dom";
+import {InvitationScanner} from "./InvitationScanner";
+import {invitationFromLocation} from "./invitation";
 import { useEffect, useState } from "react";
 import { Dumbbell, KeyRound, LogIn } from "lucide-react";
 import type { LoginResponse } from "@gym/shared";
 import { api, auth, errorText } from "./api";
 import { ErrorBox, Field, SuccessBox, inputClassName } from "./ui";
 
-export function LoginScreen() {
-  const [mode, setMode] = useState<"login" | "redeem">("login");
+export function LoginScreen({ initialMode = "login" }: { initialMode?: "login" | "redeem" }) {
+  const navigate = useNavigate();
+  const [invitation, setInvitation] = useState(()=>invitationFromLocation("CASHIER"));
+  const [mode, setMode] = useState<"login" | "redeem">(invitation ? "redeem" : initialMode);
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
-  const [token, setToken] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // Clear invitation token on unmount or when switching back to sign-in.
   useEffect(() => {
-    return () => {
-      setToken("");
-    };
+    if(window.location.pathname === "/invitation" && window.location.hash)
+      window.history.replaceState(null,"",window.location.pathname);
   }, []);
 
   function switchMode(next: "login" | "redeem") {
     setMode(next);
-    setToken("");
+    setInvitation(null);
     setError("");
     setMessage("");
   }
@@ -31,6 +33,7 @@ export function LoginScreen() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
+    if (mode === "redeem" && !invitation) { setError("Scan your invitation QR first."); return; }
     setBusy(true);
     setError("");
     setMessage("");
@@ -38,12 +41,14 @@ export function LoginScreen() {
       if (mode === "redeem") {
         const payload: {
           token: string;
+          expectedRole: "CASHIER";
           login: string;
           password: string;
           displayName?: string;
         } = {
-          token: token.trim(),
-          login: login.trim(),
+          token: invitation!.token,
+          login: invitation!.login,
+          expectedRole: "CASHIER",
           password,
         };
         if (displayName.trim()) {
@@ -55,12 +60,13 @@ export function LoginScreen() {
           { skipAuth: true },
         );
         // Clear invitation token immediately after redemption.
-        setToken("");
+        setInvitation(null);
         api.setAccessToken(res.accessToken);
         await auth.getState().restoreSession();
       } else {
         await auth.getState().login(login, password);
       }
+      navigate("/", { replace: true });
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -113,7 +119,7 @@ export function LoginScreen() {
             </h2>
             <p className="text-sm text-slate-600">
               {mode === "redeem"
-                ? "Paste the invitation token shared by your gym owner."
+                ? "Scan the invitation QR shared by your gym owner, then enter your password to accept."
                 : "Sign in to open the front-desk workspace."}
             </p>
           </div>
@@ -147,35 +153,22 @@ export function LoginScreen() {
           <SuccessBox message={message} />
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === "redeem" && (
-              <Field
-                label="Invitation token"
-                hint="Token is cleared automatically after redemption or when leaving this form."
-              >
-                <textarea
-                  required
-                  rows={3}
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                  placeholder="Paste single-use invitation token"
-                  className={`${inputClassName} min-h-20 font-mono text-sm`}
-                />
-              </Field>
-            )}
+            {mode === "redeem" && (invitation ? <section>
+              <p role="status">Invitation scanned for <strong>{invitation.login}</strong>.</p>
+              <button type="button" disabled={busy} onClick={()=>setInvitation(null)}>Scan another invitation</button>
+            </section> : <InvitationScanner role="CASHIER" onScan={value=>{setInvitation(value);setError("");}}/>)}
 
-            <Field label="Email">
+            {mode === "login" && <Field label="Phone number (login)">
               <input
-                type="email"
+                type="tel"
                 required
-                autoComplete="email"
+                autoComplete="tel"
                 value={login}
                 onChange={(e) => setLogin(e.target.value)}
-                placeholder="cashier@gym.com"
+                placeholder="+254712345678"
                 className={inputClassName}
               />
-            </Field>
+            </Field>}
 
             {mode === "redeem" && (
               <Field
@@ -218,7 +211,7 @@ export function LoginScreen() {
 
             <button
               type="submit"
-              disabled={busy}
+              disabled={busy || (mode === "redeem" && !invitation)}
               className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#173e35] px-4 py-3 text-base font-semibold text-white transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {mode === "redeem" ? (

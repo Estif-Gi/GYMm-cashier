@@ -61,6 +61,7 @@ const SIDEBAR_NAV = [
 ] as const;
 
 function App() {
+  const location = useLocation();
   const session = useStore(auth);
   const [online, setOnline] = useState(navigator.onLine);
 
@@ -91,6 +92,8 @@ function App() {
           <Dumbbell className="h-9 w-9 animate-pulse" />
           <p className="text-sm font-semibold">Restoring session…</p>
         </div>
+      ) : location.pathname === "/invitation" ? (
+        <LoginScreen initialMode="redeem"/>
       ) : session.status === "authenticated" && session.user ? (
         <GymGate key={session.user.id} user={session.user} />
       ) : (
@@ -253,6 +256,7 @@ function GymGate({ user }: { user: UserProfile }) {
             this account has no active CASHIER gym affiliation. Ask a gym owner
             to invite or reactivate you.
           </p>
+          <Link to="/invitation">Scan cashier invitation</Link>
           <div className="flex flex-col gap-2 pt-2">
             <button
               type="button"
@@ -283,17 +287,15 @@ function GymGate({ user }: { user: UserProfile }) {
       style={themeVars(theme) as CSSProperties}
       className="min-h-dvh bg-[var(--background)] text-[var(--on-background)]"
     >
-      <BrowserRouter>
-        <CashierShell
-          gym={gym}
-          user={user}
-          eligibleGyms={eligibleGyms}
-          gymNames={gymNames}
-          onSwitchGym={handleSwitchGym}
-          onLogout={handleLogout}
-          switching={loadingBootstrap}
-        />
-      </BrowserRouter>
+      <CashierShell
+        gym={gym}
+        user={user}
+        eligibleGyms={eligibleGyms}
+        gymNames={gymNames}
+        onSwitchGym={handleSwitchGym}
+        onLogout={handleLogout}
+        switching={loadingBootstrap}
+      />
 
       {pendingGymSwitchId && (
         <Modal title="Discard payment in progress?" onClose={cancelGymSwitch}>
@@ -664,7 +666,7 @@ function MoreScreen({
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold">More</h1>
+        <h1 className="text-2xl font-bold">More</h1><Link to="/invitation" className="text-sm underline">Scan cashier invitation</Link>
         <p className="text-sm opacity-80">
           Account settings, gym switching, and sign-out.
         </p>
@@ -707,7 +709,7 @@ function MoreScreen({
         <ErrorBox error={error} />
         <SuccessBox message={savedMsg} />
         <form onSubmit={saveProfile} className="space-y-4">
-          <Field label="Email">
+          <Field label="Phone number (login)">
             <input
               type="text"
               disabled
@@ -777,6 +779,8 @@ if ("serviceWorker" in navigator) {
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </React.StrictMode>,
 );

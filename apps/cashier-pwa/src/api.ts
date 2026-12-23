@@ -16,12 +16,14 @@ export const api = createApiClient({
 export const auth = createAuthStore({ apiClient: api });
 
 const ERROR_MESSAGES: Record<string, string> = {
-  INVALID_CREDENTIALS: "Incorrect email or password. Please check and try again.",
+  INVITATION_ROLE_MISMATCH: "This invitation belongs to another app. Ask your owner for a cashier QR.",
+  ALREADY_CHECKED_IN_TODAY: "Already checked in today. Please return on the next gym day.",
+  INVALID_CREDENTIALS: "Incorrect phone number or password. Please check and try again.",
   INVALID_INVITATION:
     "This invitation token is invalid, already used, or expired.",
   DISPLAY_NAME_REQUIRED: "Enter your display name to create your account.",
   IDENTITY_VERIFICATION_FAILED:
-    "An account already exists for this email, and the password did not match.",
+    "An account already exists for this phone number, and the password did not match.",
   INVITER_REVOKED:
     "The staff member who sent this invitation is no longer active.",
   GYM_ACCESS_REACTIVATION_REQUIRED:
@@ -150,5 +152,12 @@ export async function uploadProof(
     headers: { "Content-Type": file.type },
     body: file,
   });
-  return (await res.json()) as { id?: string; _id?: string };
+  if (!res.headers.get("content-type")?.includes("application/json")) {
+    throw new Error("The receipt upload service is unavailable. Please contact your gym administrator.");
+  }
+  const asset = (await res.json()) as { id?: string; _id?: string };
+  if (!asset.id && !asset._id) {
+    throw new Error("The receipt upload could not be confirmed. Please try again.");
+  }
+  return asset;
 }

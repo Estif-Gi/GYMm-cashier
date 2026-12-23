@@ -1,0 +1,18 @@
+{
+  "buildCommand": "npm run build -w apps/cashier-pwa",
+  "outputDirectory": "apps/cashier-pwa/dist",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://gymm-backend-vxrw.onrender.com/api/$1"
+    },
+    {
+      "source": "/invitation",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
