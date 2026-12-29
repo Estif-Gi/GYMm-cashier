@@ -146,7 +146,7 @@ export function PaymentsScreen({ gym }: { gym: CashierGym }) {
 
   useEffect(() => {
     return () => {
-      if (receiptUrl) URL.revokeObjectURL(receiptUrl);
+      if (receiptUrl.startsWith("blob:")) URL.revokeObjectURL(receiptUrl);
     };
   }, [receiptUrl]);
 
@@ -280,10 +280,15 @@ export function PaymentsScreen({ gym }: { gym: CashierGym }) {
     }
   }
 
-  async function viewReceipt(assetId: string) {
+  async function viewReceipt(payment: PaymentRow) {
     setReceiptError("");
+    if (payment.proofUrl) {
+      setReceiptUrl(payment.proofUrl);
+      return;
+    }
+    if (!payment.proofAssetId) return;
     try {
-      const res = await binary(`/gyms/${gym.id}/media/${assetId}`);
+      const res = await binary(`/gyms/${gym.id}/media/${payment.proofAssetId}`);
       const blob = await res.blob();
       setReceiptUrl(URL.createObjectURL(blob));
     } catch (e) {
@@ -384,10 +389,10 @@ export function PaymentsScreen({ gym }: { gym: CashierGym }) {
           <ErrorBox error={receiptError} />
 
           <div className="flex flex-wrap gap-3">
-            {recordedPayment.proofAssetId && (
+            {(recordedPayment.proofUrl || recordedPayment.proofAssetId) && (
               <button
                 type="button"
-                onClick={() => void viewReceipt(recordedPayment.proofAssetId!)}
+                onClick={() => void viewReceipt(recordedPayment)}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-950 hover:bg-emerald-100"
               >
                 <Eye className="h-4 w-4" />
@@ -597,7 +602,10 @@ export function PaymentsScreen({ gym }: { gym: CashierGym }) {
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
-                    onChange={(e) => handleProofSelect(e.target.files?.[0])}
+                    onChange={(e) => {
+                      handleProofSelect(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
                     className="sr-only"
                   />
                 </label>
@@ -609,7 +617,10 @@ export function PaymentsScreen({ gym }: { gym: CashierGym }) {
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     capture="environment"
-                    onChange={(e) => handleProofSelect(e.target.files?.[0])}
+                    onChange={(e) => {
+                      handleProofSelect(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
                     className="sr-only"
                   />
                 </label>

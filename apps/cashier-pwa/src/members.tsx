@@ -1,3 +1,4 @@
+import { RegisterMember } from "./RegisterMember";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -23,6 +24,7 @@ export function MembersScreen({
   gym: CashierGym;
   openInviteOnMount?: boolean;
 }) {
+  const [register, setRegister] = useState(false);
   const navigate = useNavigate();
   const zone = gym.timezone || "UTC";
 
@@ -114,7 +116,7 @@ export function MembersScreen({
         <div>
           <h1 className="text-2xl font-bold">Members</h1>
           <p className="text-sm opacity-80">
-            Look up members, invite new members, or start a payment.
+            Register members, send invitations, or start a payment.
           </p>
         </div>
         <button
@@ -130,7 +132,9 @@ export function MembersScreen({
           <UserPlus className="h-5 w-5" />
           Invite member
         </button>
+        <button type="button" className="gym-primary-btn min-h-12 rounded-xl px-4 py-2.5 font-semibold" onClick={() => setRegister(true)}>Register without invitation</button>
       </header>
+      {register && <RegisterMember gymId={gym.id} onClose={() => setRegister(false)} onCreated={() => { void loadMembers(); }}/>}
 
       <div className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-xs">
         <Field
