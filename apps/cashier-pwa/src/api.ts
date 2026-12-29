@@ -147,7 +147,9 @@ export async function uploadProof(
   file: File,
 ): Promise<{ id?: string; _id?: string }> {
   validateImage(file);
-  const res = await binary(`/gyms/${gymId}/media?category=PROOF`, {
+  const path = `/gyms/${gymId}/media?category=PROOF`;
+  const endpoint = `${apiBaseUrl.replace(/\/+$/, "")}${path}`;
+  const res = await binary(path, {
     method: "POST",
     headers: { "Content-Type": file.type },
     body: file,
@@ -159,5 +161,10 @@ export async function uploadProof(
   if (!asset.id && !asset._id) {
     throw new Error("The receipt upload could not be confirmed. Please try again.");
   }
+  console.info("[cashier] Payment proof uploaded", {
+    endpoint: new URL(endpoint, window.location.origin).toString(),
+    assetId: asset.id ?? asset._id,
+    status: res.status,
+  });
   return asset;
 }

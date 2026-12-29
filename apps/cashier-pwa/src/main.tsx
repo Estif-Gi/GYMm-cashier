@@ -1,3 +1,4 @@
+import { InstallReminder } from "./InstallReminder";
 import React, { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -781,6 +782,7 @@ createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter>
       <App />
+    <InstallReminder appName="Gym Cashier" />
     </BrowserRouter>
   </React.StrictMode>,
 );

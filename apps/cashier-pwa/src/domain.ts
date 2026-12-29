@@ -89,6 +89,7 @@ export interface PaymentRow {
   amountMinor: number;
   currency: string;
   proofAssetId?: string;
+  proofUrl?: string;
   externalReference?: string;
   receivedAt: string;
   status: string;

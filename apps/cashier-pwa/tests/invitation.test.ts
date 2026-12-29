@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { parseInvitation } from "../src/invitation";
 const token = "a".repeat(64);
-const member = `https://gymm-member-frontend.vercel.app/invitation#${new URLSearchParams({token,login:"+254712345678",role:"MEMBER"})}`;
+const member = `https://gym-member-frontend.vercel.app/invitation#${new URLSearchParams({token,login:"+254712345678",role:"MEMBER"})}`;
 const cashier = `https://gym-cashier.vercel.app/invitation#${new URLSearchParams({token,login:"+254712345679",role:"CASHIER"})}`;
 describe("QR invitation parsing", () => {
  test("accepts the correct role and preserves phone and secret", () => {
