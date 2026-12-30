@@ -21,7 +21,7 @@ Installable front-desk Progressive Web App for gym cashiers. Designed for deskto
    ```bash
    bun run typecheck
    bun run build
-   ```
+   ``` 
 
 ## API Base URL, Proxy, and Allowed Origins
 
