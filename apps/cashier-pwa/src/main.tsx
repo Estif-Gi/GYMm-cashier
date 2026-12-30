@@ -40,6 +40,7 @@ import {
 import { MembersScreen } from "./members";
 import { PaymentsScreen } from "./payments";
 import { SessionsScreen } from "./sessions";
+import { useRealtimeSync } from "./realtime";
 import { useCashierStore } from "./store";
 import { Badge, ErrorBox, Field, Modal, SuccessBox, inputClassName } from "./ui";
 import "./style.css";
@@ -105,6 +106,7 @@ function App() {
 }
 
 function GymGate({ user }: { user: UserProfile }) {
+  useRealtimeSync(user.id);
   const eligibleGyms = useCashierStore((s) => s.eligibleGyms);
   const selectedGymId = useCashierStore((s) => s.selectedGymId);
   const gym = useCashierStore((s) => s.gym);

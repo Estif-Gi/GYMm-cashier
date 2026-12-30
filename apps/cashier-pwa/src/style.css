@@ -61,3 +61,67 @@ textarea {
   background: var(--primary);
   color: var(--on-primary);
 }
+
+/* FullCalendar Sessions Schedule */
+.gym-fc-wrapper .fc {
+  --fc-border-color: #e2e8f0;
+  --fc-page-bg-color: #ffffff;
+  --fc-neutral-bg-color: #f8fafc;
+  --fc-today-bg-color: #fff7ed;
+  --fc-now-indicator-color: #ea580c;
+  --fc-event-border-color: transparent;
+  font-size: 13px;
+}
+.gym-fc-wrapper .fc .fc-col-header-cell {
+  background: #f8fafc;
+  padding: 6px 4px;
+  font-weight: 600;
+  color: #334155;
+}
+.gym-fc-wrapper .fc .fc-day-today .fc-col-header-cell-cushion,
+.gym-fc-wrapper .fc .fc-day-today .fc-daygrid-day-number {
+  color: #c2410c;
+  font-weight: 700;
+}
+.gym-fc-wrapper .fc .fc-timegrid-slot {
+  height: 2.5em;
+}
+.gym-fc-wrapper .fc .fc-event {
+  border-radius: 8px;
+  border-width: 1px;
+  border-style: solid;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.gym-fc-wrapper .fc .fc-session-published {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+.gym-fc-wrapper .fc .fc-session-draft {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+.gym-fc-wrapper .fc .fc-session-canceled {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+  text-decoration: line-through;
+  opacity: 0.78;
+}
+.gym-fc-wrapper .fc .fc-list {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.gym-fc-wrapper .fc .fc-list-day-cushion {
+  background: #f8fafc;
+  font-weight: 700;
+  color: #1e293b;
+}
+.gym-fc-wrapper .fc .fc-list-event:hover td {
+  background: #fff7ed;
+}
+.gym-fc-wrapper .fc .fc-list-event-dot {
+  display: none;
+}

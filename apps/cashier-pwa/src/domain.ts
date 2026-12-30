@@ -124,6 +124,8 @@ export interface SessionRow {
   endsAt: string;
   sectionId?: string;
   trainerGymUserIds?: string[];
+  maxParticipants?: number;
+  bookedCount?: number;
   status: string;
 }
 
@@ -189,17 +191,17 @@ export function themeVars(t: GymTheme): Record<string, string> {
   );
 }
 
-/** Format minor-unit integer amount using the API's currency. */
+/** Format integer amount using the API's currency without decimals. */
 export function money(amountMinor: number, currency = "ETB"): string {
   try {
-    const f = new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(undefined, {
       style: "currency",
       currency,
-    });
-    const digits = f.resolvedOptions().maximumFractionDigits ?? 2;
-    return f.format(amountMinor / 10 ** digits);
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(amountMinor);
   } catch {
-    return `${(amountMinor / 100).toFixed(2)} ${currency}`;
+    return `${Math.round(amountMinor)} ${currency}`;
   }
 }
 

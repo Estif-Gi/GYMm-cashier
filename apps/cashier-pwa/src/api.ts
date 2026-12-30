@@ -4,13 +4,22 @@ import {
   createAuthStore,
   type CursorPage,
 } from "@gym/shared";
+import {
+  clearAllCache,
+  dedupeFetch,
+  getCached,
+  isPersistablePath,
+} from "./cache";
 import { validateImage } from "./domain";
 
 export const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "/api/v1";
 
 export const api = createApiClient({
   baseUrl: apiBaseUrl,
-  onSessionExpired: () => auth.getState().clearSession(),
+  onSessionExpired: () => {
+    clearAllCache();
+    auth.getState().clearSession();
+  },
 });
 
 export const auth = createAuthStore({ apiClient: api });
@@ -94,19 +103,39 @@ export async function fetchPage<T>(
 export async function allRows<T>(
   path: string,
   signal?: AbortSignal,
+  options: { force?: boolean; ttlMs?: number } = {},
 ): Promise<T[]> {
-  const items: T[] = [];
-  let after: string | null = null;
-  do {
-    const page: CursorPage<T> = await fetchPage<T>(path, {
-      after,
-      limit: 100,
-      signal,
-    });
-    items.push(...page.items);
-    after = page.nextCursor;
-  } while (after);
-  return items;
+  const userId = auth.getState().user?.id ?? "anon";
+  const cacheKey = `${userId}:${path}`;
+  const persist = isPersistablePath(path);
+  const ttlMs = options.ttlMs ?? 60_000;
+
+  if (!options.force) {
+    const cached = getCached<T[]>(cacheKey, persist);
+    if (cached && cached.status === "ready") {
+      return cached.entry.data;
+    }
+  }
+
+  return dedupeFetch<T[]>(
+    cacheKey,
+    async () => {
+      const items: T[] = [];
+      let after: string | null = null;
+      do {
+        const page: CursorPage<T> = await fetchPage<T>(path, {
+          after,
+          limit: 100,
+          signal,
+        });
+        items.push(...page.items);
+        after = page.nextCursor;
+      } while (after);
+      return items;
+    },
+    ttlMs,
+    persist,
+  );
 }
 
 export async function binary(

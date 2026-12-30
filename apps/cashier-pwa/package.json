@@ -10,6 +10,13 @@
     "preview": "vite preview --host 0.0.0.0 --port 4175"
   },
   "dependencies": {
+    "@fullcalendar/core": "^6.1.22",
+    "@fullcalendar/daygrid": "^6.1.22",
+    "@fullcalendar/interaction": "^6.1.22",
+    "@fullcalendar/list": "^6.1.22",
+    "@fullcalendar/luxon3": "^6.1.22",
+    "@fullcalendar/react": "^6.1.22",
+    "@fullcalendar/timegrid": "^6.1.22",
     "@gym/shared": "file:../../packages/shared",
     "@zxing/browser": "^0.1.5",
     "framer-motion": "^12.23.0",
@@ -18,17 +25,18 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.0",
+    "socket.io-client": "^4.8.4",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",
+    "@types/bun": "latest",
     "@types/luxon": "^3.7.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^4.7.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.3",
-    "vite": "^6.4.1",
-    "@types/bun": "latest"
+    "vite": "^6.4.1"
   }
 }
